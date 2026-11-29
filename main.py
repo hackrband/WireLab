@@ -1,17 +1,43 @@
+"""
+~ Development Logs ~
+
+11.26.2026
+ - Added button trigger
+
+11.27.2026
+ - Circuit Functionality (Closed/Open)
+ - Electricity Flow
+ - New Rows (Battery Polarities)
+ - Cosmetic Changes {"Defult Holes": "Grey", "Positive Battery": "Red", "Negative Battery": "Blue"}
+
+11.29.2026
+ - Electricity Flow
+ - Clear All Button
+ - Battery Functionality
+ - LED on/off Functionality
+
+Update Release Date: 11.29.2026
+
+"""
+
+
 import tkinter as tk
+from operator import index
 from circuit import Circuit
 
 root = tk.Tk()
 root.title("WireLab")
-root.geometry("900x400")
+root.geometry("1000x500")
+canvas = tk.Canvas(root, width=700, height=460, bg="#e8eee5")
 
 # circuit.py imports
 circuit = Circuit()
 tool = "select"
 start = None
-colors = {"led": "red", "resistor": "tan", "button": "black"}
+colors = {"led": "#8B0000", "resistor": "tan", "button": "black"}
 hole_pos = {}
 hole_at = {}
+box_ids = {}
 
 # Breadboard Values
 SPACING = 30
@@ -21,29 +47,53 @@ START_Y = 50
 GAP = 20
 
 # Breadboard Canvas
-canvas = tk.Canvas(root, width=700, height=400, bg="#e8eee5")
+canvas = tk.Canvas(root, width=700, height=450, bg="#e8eee5")
 canvas.grid(row=0, column=1)
 
 panel = tk.Frame(root, padx=10, pady=10)
 panel.grid(row=0, column=0, sticky="ns")
 
-holes = {}
+def base_color(row):
+    if row == 10:
+        return "red"
+    if row == 11:
+        return "blue"
+    return "grey"
 
+holes = {}
+# Hole Generation Loop
 for col in range(20):
-    for row in range(10):
+    for row in range(12):
         x = START_X + (SPACING * col)
         y = START_Y + (SPACING * row)
         if row >= 5:
             y += GAP
+        if row >= 10:
+            x += GAP
+
+        color = "bcc7bf"
+        if row == 10:
+            color = "#e8a0a0"
+        if row == 11:
+            color = "#e0a8a8"
 
         hole = canvas.create_oval(
-            x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS, fill="#bcc7bf", tags="hole"
+            x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS, fill=base_color(row), tags="hole"
         )
         holes[(col, row)] = hole
         hole_at[hole] = (col, row)
         hole_pos[(col, row)] = (x, y)
 
 # -----------------
+
+def clear_button():
+    global start
+    start = None
+    circuit.clear()
+    redraw()
+
+canvas.create_text(25, hole_pos[(0, 10)][1], text="+", fill="red", font=("Arial", 14, "bold"))
+canvas.create_text(25, hole_pos[(0, 11)][1], text="-", fill="blue", font=("Arial", 14, "bold"))
 
 def pick_tool(name):
     global tool, start
@@ -54,7 +104,7 @@ tk.Button(panel, text="LED", command=lambda: pick_tool("led")).pack(fill="x")
 tk.Button(panel, text="Resistor", command=lambda: pick_tool("resistor")).pack(fill="x")
 tk.Button(panel, text="Button", command=lambda: pick_tool("button")).pack(fill="x")
 tk.Button(panel, text="Wire", command=lambda: pick_tool("wire")).pack(fill="x")
-
+tk.Button(panel, text="Clear All", command=clear_button).pack(fill="x")
 # Voltage Scale
 volts = tk.DoubleVar(value=5)
 voltage_label = tk.Label(panel, text=f"Voltage: {volts.get()}")
@@ -68,19 +118,52 @@ tk.Scale(panel, from_=1.5, to=24, resolution=0.5,
          orient="horizontal", variable=volts, showvalue=False, command=adjust_label).pack()
 #--------------
 
+status = tk.Label(panel, text="Open")
+status.pack()
+
+def color_holes():
+    charged = circuit.connected_holes(circuit.plus)
+    for hole, item in holes.items():
+        if hole[1] >= 10:
+            continue
+        if hole in charged:
+            canvas.itemconfig(item, fill="yellow")
+        else:
+            canvas.itemconfig(item, fill=base_color(hole[1]))
+
 def redraw():
+    charged = circuit.connected_holes(circuit.plus)
     canvas.delete("part")
     for a, b in circuit.wires:
         x1, y1 = hole_pos[a]
         x2, y2 = hole_pos[b]
         canvas.create_line(x1, y1, x2, y2, fill="black", tags="part", width=4)
-    for kind, a, b in circuit.components:
+    box_ids.clear()
+    for i, (kind, a, b) in enumerate(circuit.components):
         x1, y1 = hole_pos[a]
         x2, y2 = hole_pos[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         canvas.create_line(x1, y1, x2, y2, fill="black", tags="part", width=4)
-        canvas.create_rectangle(mx - 10, my - 10, mx + 10, my + 10, fill=colors[kind], tags="part")
-    canvas.tag_raise("hole")
+        color = colors[kind]
+        tags = ("part",)
+        if kind == "button":
+            tags = ("part", "pressable")
+            if i in circuit.pressed:
+                color = "green"
+        elif kind == "led":
+            tags = ("part",)
+            color = "#8B0000"
+            if a in charged and circuit.is_complete():
+                color = "red"
+        box_ids[i] = canvas.create_rectangle(mx - 10, my - 10, mx + 10, my + 10, fill=color, tags=tags)
+    canvas.tag_lower("hole")
+
+    if circuit.is_complete():
+        status.config(text="Complete")
+    else:
+        status.config(text="Open")
+
+    color_holes()
 
 def on_hole_click(event):
     global start
@@ -103,9 +186,21 @@ def on_hole_click(event):
 canvas.tag_bind("hole", "<Button-1>", on_hole_click)
 canvas.bind("<Motion>", lambda e: None)
 
+# Button Trigger
+def on_button_click(event):
+    item = canvas.find_withtag("current")[0]
+    for i, box in box_ids.items():
+        if box == item:
+            circuit.toggle_button(i)
+            break
+    redraw()
+
+canvas.tag_bind("pressable", "<Button-1>", on_button_click)
+
 def tick():
     root.after(50, tick)
 tick()
+redraw()
 
 root.mainloop()
 
