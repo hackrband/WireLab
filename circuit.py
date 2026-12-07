@@ -3,6 +3,7 @@ class Circuit:
         self.wires = []
         self.components = []
         self.pressed = set()
+        self.ohms = {}
 
         # Battery Polarities
         self.plus = (0, 10)
@@ -12,6 +13,9 @@ class Circuit:
     def set_battery(self, plus, minus):
         self.plus = plus
         self.minus = minus
+
+    def self_ohms(self, index, value):
+        self.ohms[index] = value
 
     def is_complete(self):
         if self.plus is None or self.minus is None:
@@ -43,6 +47,7 @@ class Circuit:
         self.wires.clear()
         self.components.clear()
         self.pressed.clear()
+        self.ohms.clear()
 
     def toggle_button(self, index):
         if index in self.pressed:
@@ -92,6 +97,11 @@ class Circuit:
 
             for i, (kind, a, b) in enumerate(self.components):
                 if kind == "button" and i not in self.pressed:
+                    continue
+                # LED Polarities
+                if kind == "led":
+                    if a == current:
+                        to_check.append(b)
                     continue
                 if a == current:
                     to_check.append(b)

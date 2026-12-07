@@ -16,11 +16,12 @@
  - Battery Functionality
  - LED on/off Functionality
 
-Update Release Date: 11.29.2026
+12.6.2026
+ - Resistor Input
+ - LED Polarity
 
 """
-
-
+import time
 import tkinter as tk
 from operator import index
 from circuit import Circuit
@@ -38,6 +39,7 @@ colors = {"led": "#8B0000", "resistor": "tan", "button": "black"}
 hole_pos = {}
 hole_at = {}
 box_ids = {}
+entries = []
 
 # Breadboard Values
 SPACING = 30
@@ -110,6 +112,9 @@ volts = tk.DoubleVar(value=5)
 voltage_label = tk.Label(panel, text=f"Voltage: {volts.get()}")
 voltage_label.pack()
 
+# lag_label = tk.Label(panel, text="Lag: 0ms")
+# lag_label.pack()
+
 def adjust_label(value):
     voltage_label.config(text=f"Voltage: {value}")
     print(f"Volts: {value}")
@@ -126,12 +131,24 @@ def color_holes():
     for hole, item in holes.items():
         if hole[1] >= 10:
             continue
-        if hole in charged:
+        if hole in charged and circuit.is_complete():
             canvas.itemconfig(item, fill="yellow")
         else:
             canvas.itemconfig(item, fill=base_color(hole[1]))
 
+def save_ohms(index, box):
+    try:
+        value = float(box.get())
+    except ValueError:
+        return
+
+    circuit.set_ohms(index, value)
+
 def redraw():
+    for box in entries:
+        box.destroy()
+    entries.clear()
+
     charged = circuit.connected_holes(circuit.plus)
     canvas.delete("part")
     for a, b in circuit.wires:
@@ -149,12 +166,26 @@ def redraw():
         if kind == "button":
             tags = ("part", "pressable")
             if i in circuit.pressed:
+                circuit.is_complete()
                 color = "green"
-        elif kind == "led":
+
+        if kind == "led":
             tags = ("part",)
             color = "#8B0000"
+            canvas.create_text(x1, y1 - 15, text="+", fill="red", font=("Arial", 10, "bold"), tags="part")
+            canvas.create_text(x2, y2 - 15, text="-", fill="blue", font=("Arial", 10, "bold"), tags="part")
             if a in charged and circuit.is_complete():
                 color = "red"
+
+        if kind == "resistor":
+            tags = ("part", "pressable")
+            if i in circuit.pressed:
+                box = tk.Entry(canvas, width=3, justify="center")
+                box.insert(0, str(circuit.ohms.get(i, 330)))
+                canvas.create_window(mx, my - 22, window=box, tags="part")
+                box.bind("<Return>", lambda e, i=i, b=box: save_ohms(i, b))
+                entries.append(box)
+
         box_ids[i] = canvas.create_rectangle(mx - 10, my - 10, mx + 10, my + 10, fill=color, tags=tags)
     canvas.tag_lower("hole")
 
@@ -164,6 +195,12 @@ def redraw():
         status.config(text="Open")
 
     color_holes()
+
+# def redraw_time():
+#     begin = time.perf_counter()
+#     redraw()
+#     ms = (time.perf_counter() - begin) * 1000
+#     lag_label.config(text=f"Redraw: {ms:.1f}ms")
 
 def on_hole_click(event):
     global start
@@ -201,6 +238,7 @@ def tick():
     root.after(50, tick)
 tick()
 redraw()
+# redraw_time()
 
 root.mainloop()
 
