@@ -30,7 +30,4 @@ screenshots/
 - [ ] Tutorial and preview mode
 - [ ] Offline packaging
 
-## Alpha Version history
-- 0.3.1-alpha: Python/Tkinter port begins (based on JS 0.3.1-dev design)
 
-**Note:** This is a work in progress.
