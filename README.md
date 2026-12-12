@@ -4,7 +4,17 @@
 * **Team:** Hackrband
 * **School:** ██████████████████████████████
 * **State:** New Jersey
-* **Release Date:** 6.██.27
+* **Release Date:** 04.24.27
+
+## Roadmap
+- [x] Hole grid and layout
+- [x] Part placement (LED, resistor, wire, button)
+- [x] Runs Offline
+- [x] LED Polarity
+- [x] Circuit calculations (current, brightness)
+- [x] Voltage slider Functionality
+- [ ] Tutorial and preview mode
+- [ ] Testing and Documentation
 
 ## Tech
 - Python 3.15, Tkinter (no external dependencies)
@@ -21,13 +31,4 @@ main.py          # app entry point and UI
 circuit.py       # circuit model (planned)
 screenshots/
 ```
-
-## Roadmap
-- [x] Hole grid and layout
-- [x] Voltage slider
-- [x] Part placement (LED, resistor, wire, switch)
-- [ ] Circuit calculations (current, LED polarity, brightness)
-- [ ] Tutorial and preview mode
-- [ ] Offline packaging
-
 

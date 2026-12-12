@@ -20,10 +20,13 @@
  - Resistor Input
  - LED Polarity
 
+12.11.2026
+ - Resistor Functionality
+ - Voltage Slider Functionality
+ - Circuit Calculations
+
 """
-import time
 import tkinter as tk
-from operator import index
 from circuit import Circuit
 
 root = tk.Tk()
@@ -73,7 +76,6 @@ for col in range(20):
         if row >= 10:
             x += GAP
 
-        color = "bcc7bf"
         if row == 10:
             color = "#e8a0a0"
         if row == 11:
@@ -144,12 +146,22 @@ def save_ohms(index, box):
 
     circuit.set_ohms(index, value)
 
+def apply_ohms(index, box):
+    save_ohms(index, box)
+    redraw()
+
+def on_enter(index, box):
+    save_ohms(index, box)
+    redraw()
+
 def redraw():
     for box in entries:
         box.destroy()
     entries.clear()
 
     charged = circuit.connected_holes(circuit.plus)
+    current = circuit.current(volts.get())
+
     canvas.delete("part")
     for a, b in circuit.wires:
         x1, y1 = hole_pos[a]
@@ -174,8 +186,14 @@ def redraw():
             color = "#8B0000"
             canvas.create_text(x1, y1 - 15, text="+", fill="red", font=("Arial", 10, "bold"), tags="part")
             canvas.create_text(x2, y2 - 15, text="-", fill="blue", font=("Arial", 10, "bold"), tags="part")
+
             if a in charged and circuit.is_complete():
-                color = "red"
+                if current > 0.02:
+                    color = "#ff4040"
+                elif current > 0.005:
+                    color = "red"
+                elif current > 0:
+                    color = "#a02020"
 
         if kind == "resistor":
             tags = ("part", "pressable")
@@ -183,7 +201,10 @@ def redraw():
                 box = tk.Entry(canvas, width=3, justify="center")
                 box.insert(0, str(circuit.ohms.get(i, 330)))
                 canvas.create_window(mx, my - 22, window=box, tags="part")
-                box.bind("<Return>", lambda e, i=i, b=box: save_ohms(i, b))
+
+                box.bind("<Return>", lambda e, i=i, b=box: apply_ohms(i, b))
+                box.bind("<KeyRelease>", lambda e, i=i, b=box: save_ohms(i, b))
+
                 entries.append(box)
 
         box_ids[i] = canvas.create_rectangle(mx - 10, my - 10, mx + 10, my + 10, fill=color, tags=tags)
@@ -233,12 +254,9 @@ def on_button_click(event):
     redraw()
 
 canvas.tag_bind("pressable", "<Button-1>", on_button_click)
-
-def tick():
-    root.after(50, tick)
-tick()
 redraw()
 # redraw_time()
 
 root.mainloop()
 
+print(circuit.ohms)

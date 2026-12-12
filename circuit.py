@@ -1,3 +1,5 @@
+LED_DROP = 2
+
 class Circuit:
     def __init__(self):
         self.wires = []
@@ -14,8 +16,33 @@ class Circuit:
         self.plus = plus
         self.minus = minus
 
-    def self_ohms(self, index, value):
+    def set_ohms(self, index, value):
         self.ohms[index] = value
+
+    def total_ohms(self):
+        total = 0
+        for i, (kind, a, b) in enumerate(self.components):
+            if kind == "resistor":
+                total += self.ohms.get(i, 300)
+        return total
+
+    def current(self, volts):
+        if not self.is_complete():
+            return 0
+
+        drop = 0
+        for kind, a, b in self.components:
+            if kind == "led":
+                drop += LED_DROP
+
+        usable = volts - drop
+        if usable <= 0:
+            return 0
+
+        total = self.total_ohms()
+        if total < 1:
+            total = 1
+        return usable / total
 
     def is_complete(self):
         if self.plus is None or self.minus is None:
