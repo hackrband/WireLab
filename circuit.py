@@ -19,6 +19,7 @@ class Circuit:
     def set_ohms(self, index, value):
         self.ohms[index] = value
 
+    # Calculates the total resistance of the circuit
     def total_ohms(self):
         total = 0
         for i, (kind, a, b) in enumerate(self.components):
@@ -26,6 +27,7 @@ class Circuit:
                 total += self.ohms.get(i, 300)
         return total
 
+    # Calculates current
     def current(self, volts):
         if not self.is_complete():
             return 0
@@ -40,6 +42,7 @@ class Circuit:
             return 0
 
         total = self.total_ohms()
+        # Saftey for dividing by zero
         if total < 1:
             total = 1
         return usable / total
@@ -56,33 +59,38 @@ class Circuit:
 
 # ----------------------------------------------------------------------
 
+    # Placing components
     def add_component(self, kind, a, b):
         if a == b:
-            return False
+            return False # Doesnt place component
         else:
             self.components.append((kind, a, b))
-            return True
+            return True # Placed component
 
+    # Placing wires
     def add_wire(self, a, b):
         if a == b:
-            return False
+            return False # Doesnt place component
         else:
             self.wires.append((a, b))
-            return True
+            return True # Placed component
 
+    # Clears on command (on click `Clear` button)
     def clear(self):
         self.wires.clear()
         self.components.clear()
         self.pressed.clear()
         self.ohms.clear()
 
+    # Toggles button on click for the `button` component
     def toggle_button(self, index):
         if index in self.pressed:
-            self.pressed.remove(index)
+            self.pressed.remove(index) # Pressed
         else:
             self.pressed.add(index)
 
-    # Returns a list of all holes within a strip (5 pairs)
+    # Takes hole a and returns hole b or vice versa
+    # AI assisted
     def strip_of(self, hole):
         col, row = hole
 

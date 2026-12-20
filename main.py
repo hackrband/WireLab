@@ -25,7 +25,12 @@
  - Voltage Slider Functionality
  - Circuit Calculations
 
+12.19.2026
+ - Code Cleanup
+ - Optimized Comments @ circuit.py
+
 """
+
 import tkinter as tk
 from circuit import Circuit
 
@@ -52,7 +57,7 @@ START_Y = 50
 GAP = 20
 
 # Breadboard Canvas
-canvas = tk.Canvas(root, width=700, height=450, bg="#e8eee5")
+# canvas = tk.Canvas(root, width=700, height=450, bg="#e8eee5")
 canvas.grid(row=0, column=1)
 
 panel = tk.Frame(root, padx=10, pady=10)
@@ -75,11 +80,6 @@ for col in range(20):
             y += GAP
         if row >= 10:
             x += GAP
-
-        if row == 10:
-            color = "#e8a0a0"
-        if row == 11:
-            color = "#e0a8a8"
 
         hole = canvas.create_oval(
             x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS, fill=base_color(row), tags="hole"
@@ -150,10 +150,6 @@ def apply_ohms(index, box):
     save_ohms(index, box)
     redraw()
 
-def on_enter(index, box):
-    save_ohms(index, box)
-    redraw()
-
 def redraw():
     for box in entries:
         box.destroy()
@@ -178,7 +174,6 @@ def redraw():
         if kind == "button":
             tags = ("part", "pressable")
             if i in circuit.pressed:
-                circuit.is_complete()
                 color = "green"
 
         if kind == "led":
@@ -187,6 +182,7 @@ def redraw():
             canvas.create_text(x1, y1 - 15, text="+", fill="red", font=("Arial", 10, "bold"), tags="part")
             canvas.create_text(x2, y2 - 15, text="-", fill="blue", font=("Arial", 10, "bold"), tags="part")
 
+            # LED Brightness according to current, dependent on resistor value
             if a in charged and circuit.is_complete():
                 if current > 0.02:
                     color = "#ff4040"
@@ -258,5 +254,3 @@ redraw()
 # redraw_time()
 
 root.mainloop()
-
-print(circuit.ohms)

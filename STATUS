@@ -1,0 +1,30 @@
+Done:
+- Hole grid and layout
+- Part placement (LED, resistor, button, wire)
+- Open/closed circuit detection
+- Power rails (+ red, − blue)
+- Charged holes show yellow when the circuit is complete
+- LEDs light up when the circuit is complete
+- LED polarity, with signs on the legs
+- Button toggle
+- Clear All
+- Resistor text box that saves ohms
+- Current and brightness calculation, with resistance changing the LED
+- Voltage slider changing the circuit
+- Runs offline
+
+Not done:
+- Click bug: you have the fix steps, but I haven't heard that it's in
+- Tutorial
+- Preview mode
+- Testing and documentation
+- Offline packaging
+- Each LED checking its own path (right now any complete loop lights every LED, and dead-end holes can show yellow)
+- Battery presets, board sizes and dark mode (your TSA doc promises them, so build them or remove them from the doc)
+- Moving current dots, and save/load (both are extras)
+
+Housekeeping:
+- Remove leftover clutter: `from operator import index`, the unused `color = "bcc7bf"` lines, and the stray `is_complete()` line
+- Fix the replit line in your TSA doc
+- Write the 0.6.0-alpha log entry
+- Update the roadmap checkboxes
