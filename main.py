@@ -8,7 +8,7 @@
  - Circuit Functionality (Closed/Open)
  - Electricity Flow
  - New Rows (Battery Polarities)
- - Cosmetic Changes {"Defult Holes": "Grey", "Positive Battery": "Red", "Negative Battery": "Blue"}
+ - Cosmetic Changes {"Default Holes": "Grey", "Positive Battery": "Red", "Negative Battery": "Blue"}
 
 11.29.2026
  - Electricity Flow
@@ -57,7 +57,6 @@ START_Y = 50
 GAP = 20
 
 # Breadboard Canvas
-# canvas = tk.Canvas(root, width=700, height=450, bg="#e8eee5")
 canvas.grid(row=0, column=1)
 
 panel = tk.Frame(root, padx=10, pady=10)
@@ -109,6 +108,7 @@ tk.Button(panel, text="Resistor", command=lambda: pick_tool("resistor")).pack(fi
 tk.Button(panel, text="Button", command=lambda: pick_tool("button")).pack(fill="x")
 tk.Button(panel, text="Wire", command=lambda: pick_tool("wire")).pack(fill="x")
 tk.Button(panel, text="Clear All", command=clear_button).pack(fill="x")
+
 # Voltage Scale
 volts = tk.DoubleVar(value=5)
 voltage_label = tk.Label(panel, text=f"Voltage: {volts.get()}")
@@ -254,3 +254,5 @@ redraw()
 # redraw_time()
 
 root.mainloop()
+
+
